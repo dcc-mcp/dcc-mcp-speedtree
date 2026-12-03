@@ -48,8 +48,10 @@ asset. [Reproduce the workflow](docs/node-authoring.md) ·
 
 ## Start
 
-This is a source preview. Install the checkout with `python -m pip install -e .`,
-then configure the installed Modeler executable:
+The adapter is experimental. The published 0.1.4 wheel can be installed with
+`python -m pip install dcc-mcp-speedtree==0.1.4`; for source development, use
+`python -m pip install -e .` in a checkout. Configure the installed Modeler
+executable:
 
 ```powershell
 $env:DCC_MCP_SPEEDTREE_EXECUTABLE = "C:/Applications/SpeedTree/SpeedTree_Modeler.exe"
