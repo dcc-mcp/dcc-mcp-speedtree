@@ -72,7 +72,7 @@ compatibility alias. Keep it current with `dccmcp update` (or the explicit
 `dccmcp update check` and `dccmcp update apply` forms). Agents must ask the
 user before downloading or staging an update.
 
-Install the SpeedTree adapter skill and start its standalone service:
+Install the SpeedTree adapter skill with the official catalog entry:
 
 ```bash
 dccmcp marketplace inspect dcc-mcp-speedtree
@@ -81,16 +81,19 @@ dccmcp load-skill speedtree-official
 ```
 
 The adapter is experimental and SpeedTree Modeler is licensed separately.
-Discover the running instance with `dccmcp --gateway local list`, then search
-and describe its tools before calling them. The legacy `dcc-mcp-cli --gateway`
-form remains available only for existing scripts. For source development,
-install this package into the active host environment with
-`python -m pip install -e .` and configure the installed Modeler executable:
+Start the standalone service in the host environment where the adapter is
+installed, configure the installed Modeler executable, and then discover the
+running instance with `dccmcp --gateway local list`:
 
 ```powershell
 $env:DCC_MCP_SPEEDTREE_EXECUTABLE = "C:/Applications/SpeedTree/SpeedTree_Modeler.exe"
 dcc-mcp-speedtree
 ```
+
+Search and describe its tools before calling them. The legacy
+`dcc-mcp-cli --gateway` form remains available only for existing scripts. For
+source development, install this package into the active host environment with
+`python -m pip install -e .` instead of the catalog wheel.
 
 The standalone service has its own lifetime and OS-assigned port. Optional GUI
 binding uses `--pid <PID> --window-handle <HWND>` and validates
