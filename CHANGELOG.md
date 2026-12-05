@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.4...v0.1.5) (2026-12-05)
+
+
+### Documentation
+
+* document published SpeedTree wheel ([70b5827](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/70b58275b9af68090b3b1ca9b8e4a489cd821c2e))
+
 ## [0.1.4](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.3...v0.1.4) (2026-11-27)
 
 
