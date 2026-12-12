@@ -206,7 +206,7 @@ def stop_server():
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        description="DCC Buddy for SpeedTree — experimental graph and export service."
+        description="DCC Buddy for SpeedTree - experimental graph and export service."
     )
     p.add_argument("--pid", type=int)
     p.add_argument("--window-handle", type=int)

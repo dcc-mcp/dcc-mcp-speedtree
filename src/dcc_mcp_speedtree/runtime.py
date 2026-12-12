@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 from dataclasses import asdict, dataclass
@@ -107,8 +108,21 @@ def runtime_from_env():
         ) from e
 
 
-def main():
-    print(runtime_from_env().as_dict())
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="DCC Buddy for SpeedTree - verify a running Modeler process and its window.",
+        epilog=(
+            "Set DCC_MCP_SPEEDTREE_PID and DCC_MCP_SPEEDTREE_WINDOW_HANDLE on Windows. "
+            "DCC_MCP_SPEEDTREE_EXECUTABLE optionally pins the executable path. "
+            "This check does not test export licensing."
+        ),
+    )
+    parser.parse_args(argv)
+    try:
+        binding = runtime_from_env()
+    except (SpeedTreeRuntimeError, OSError) as exc:
+        parser.error(str(exc))
+    print(binding.as_dict())
 
 
 def validate_window(pid: int, window_handle: int) -> None:
