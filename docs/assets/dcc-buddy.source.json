@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "parent": "0.2.0-rc.1",
+  "host": "speedtree",
+  "product": "DCC Buddy for SpeedTree",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "status": "candidate",
+  "signoff": "pending",
+  "usage": {
+    "readmes": [
+      "README.md"
+    ],
+    "installation": "README.md",
+    "wheel": "share/dcc-mcp-speedtree/artwork",
+    "colors": "unchanged",
+    "minimumWidth": {
+      "lockup": 480,
+      "icon": 16
+    }
+  },
+  "files": [
+    {
+      "source": "studio/adapters/speedtree/lockup-light.svg",
+      "path": "docs/assets/dcc-buddy-speedtree.svg",
+      "sha256": "609ecbbc6e196779a476c5dc8017b2903e77b7f2b43e0eb1a93fa1acd47379a7"
+    },
+    {
+      "source": "studio/adapters/speedtree/lockup-dark.svg",
+      "path": "docs/assets/dcc-buddy-speedtree-dark.svg",
+      "sha256": "ba0543bd49fde9aad2075a9087175aa86e9ba4feee2fb5ddaa481b11898bd955"
+    },
+    {
+      "source": "studio/adapters/speedtree/icon-light.svg",
+      "path": "docs/assets/dcc-buddy-speedtree-icon.svg",
+      "sha256": "c1bf027886cbe741f7c8d367e32be0a88d0d48929d2226e4ab49e548be0e2587"
+    },
+    {
+      "source": "studio/adapters/speedtree/icon-dark.svg",
+      "path": "docs/assets/dcc-buddy-speedtree-icon-dark.svg",
+      "sha256": "7c88bc5e1dbc8c63bef940452a1d8a1ebdb81086876a587ca70900d5bf77c20b"
+    }
+  ]
+}

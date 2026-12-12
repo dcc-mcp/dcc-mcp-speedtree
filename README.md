@@ -1,4 +1,11 @@
-# dcc-mcp-speedtree
+# DCC Buddy for SpeedTree
+
+<picture>
+  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-speedtree-icon-dark.svg" width="32" height="32">
+  <source media="(max-width: 540px)" srcset="docs/assets/dcc-buddy-speedtree-icon.svg" width="32" height="32">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-speedtree-dark.svg">
+  <img src="docs/assets/dcc-buddy-speedtree.svg" alt="DCC Buddy for SpeedTree" width="600">
+</picture>
 
 Create and edit native SpeedTree generator graphs, regenerate them with the
 licensed Modeler command-line exporter, and hand verified assets to another
@@ -47,6 +54,14 @@ asset. [Reproduce the workflow](docs/node-authoring.md) ·
 [Native capability matrix](docs/native-capability-matrix.md).
 
 ## Start
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-speedtree-icon-dark.svg">
+    <img src="docs/assets/dcc-buddy-speedtree-icon.svg" width="32" height="32" alt="" align="middle">
+  </picture>
+  Use <code>dcc-mcp-speedtree-doctor</code> to check the local Modeler environment. Export requires the licensed command-line tools.
+</p>
 
 The adapter is experimental. The published 0.1.4 wheel can be installed with
 `python -m pip install dcc-mcp-speedtree==0.1.4`; for source development, use
