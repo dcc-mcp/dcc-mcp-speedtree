@@ -1,4 +1,11 @@
-# dcc-mcp-speedtree
+# DCC Buddy for SpeedTree
+
+<picture>
+  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/icon-dark.svg" width="32" height="32">
+  <source media="(max-width: 540px)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/icon-light.svg" width="32" height="32">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/lockup-dark.svg">
+  <img src="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/lockup-light.svg" alt="DCC Buddy for SpeedTree" width="600">
+</picture>
 
 Create and edit native SpeedTree generator graphs, regenerate them with the
 licensed Modeler command-line exporter, and hand verified assets to another
@@ -48,6 +55,14 @@ asset. [Reproduce the workflow](docs/node-authoring.md) ·
 
 ## Start
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/icon-dark.svg">
+    <img src="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/speedtree/icon-light.svg" width="32" height="32" alt="" align="middle">
+  </picture>
+  Use <code>dcc-mcp-speedtree-doctor</code> to check the local Modeler environment. Export requires the licensed command-line tools.
+</p>
+
 The adapter is experimental. The published 0.1.4 wheel can be installed with
 `python -m pip install dcc-mcp-speedtree==0.1.4`; for source development, use
 `python -m pip install -e .` in a checkout. Configure the installed Modeler
@@ -57,6 +72,12 @@ executable:
 $env:DCC_MCP_SPEEDTREE_EXECUTABLE = "C:/Applications/SpeedTree/SpeedTree_Modeler.exe"
 dcc-mcp-speedtree
 ```
+
+On Windows, `dcc-mcp-speedtree-doctor` checks a running Modeler process and
+its window. Set `DCC_MCP_SPEEDTREE_PID` and `DCC_MCP_SPEEDTREE_WINDOW_HANDLE`
+to the process ID and native window handle. If set, `DCC_MCP_SPEEDTREE_EXECUTABLE`
+must match that process. The doctor does not verify an export license.
+Standalone CLI use does not require a window or this check.
 
 The standalone service has its own lifetime and OS-assigned port. Discover it
 with `dcc-mcp-cli --gateway local list`, then search and describe its tools.

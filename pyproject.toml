@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dcc-mcp-speedtree"
 version = "0.1.5"
-description = "Local-first DCC-MCP adapter for SpeedTree official capabilities"
+description = "DCC Buddy for SpeedTree — Experimental graph authoring and export through the licensed Modeler CLI"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -18,6 +18,9 @@ dcc-mcp-speedtree-doctor = "dcc_mcp_speedtree.runtime:main"
 
 [project.entry-points."dcc_mcp.adapters"]
 speedtree = "dcc_mcp_speedtree:SpeedTreeMcpServer"
+
+[tool.setuptools.data-files]
+"share/dcc-mcp-speedtree/artwork" = ["docs/assets/dcc-buddy-speedtree*.svg", "docs/assets/dcc-buddy.source.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
