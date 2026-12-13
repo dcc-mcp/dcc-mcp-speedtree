@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.6](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.5...v0.1.6) (2026-12-13)
+
+
+### Features
+
+* refresh DCC Buddy branding for SpeedTree ([6d1c595](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/6d1c595e0cf6a9416b6f50507dd94ae66901baba))
+* refresh DCC Buddy branding for SpeedTree ([4dcce99](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/4dcce999af9b53b0c4487d13a1e4d3f185b780f9))
+
+
+### Bug Fixes
+
+* document doctor bindings and use portable CLI help ([98fd807](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/98fd80778b372f46b09ecb21dbadb04bd310857e))
+
+
+### Documentation
+
+* regenerate the DCC Buddy host matrix pointer ([0d23b32](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/0d23b32253059ade5c1c835035764d999e5f28c9))
+* regenerate the DCC Buddy host matrix pointer ([12ad07a](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/12ad07ae8f1b687058e6270812b5c17d9f451150))
+
 ## [0.1.5](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.4...v0.1.5) (2026-12-10)
 
 
