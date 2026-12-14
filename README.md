@@ -83,32 +83,44 @@ Get-Content -Raw .\install-cli.ps1
 ```
 
 The installer places `dccmcp` on `PATH` and creates the `dcc-mcp-cli`
-compatibility alias. Keep it current with `dccmcp update` (or the explicit
-`dccmcp update check` and `dccmcp update apply` forms). Agents must ask the
-user before downloading or staging an update.
+compatibility alias. It may not be available in the current shell: on Linux
+and macOS add `~/.local/bin` to `PATH` if needed, and on Windows open a new
+terminal so the updated user `PATH` takes effect. Verify with
+`dccmcp --version` before continuing. Keep it current with `dccmcp update`
+(or the explicit `dccmcp update check` and `dccmcp update apply` forms). Agents
+must ask the user before downloading or staging an update. On standalone Linux
+installs of CLI 0.23.0 and 0.23.1, self-update can leave the replacement
+without execute permission and fail to restart; review and rerun the official
+installer with the existing `--install-dir` to restore both commands.
 
-Install the SpeedTree adapter skill with the official catalog entry:
+Install the adapter wheel into the active host environment. The adapter is
+experimental, is distributed as a wheel rather than a marketplace catalog
+entry, and ships its own skills; SpeedTree Modeler is licensed separately:
 
 ```bash
-dccmcp marketplace inspect dcc-mcp-speedtree
-dccmcp marketplace install dcc-mcp-speedtree
-dccmcp load-skill speedtree-official
+python -m pip install dcc-mcp-speedtree
 ```
 
-The adapter is experimental and SpeedTree Modeler is licensed separately.
+For source development, install this package from the checkout with
+`python -m pip install -e .` instead.
+
 Start the standalone service in the host environment where the adapter is
-installed, configure the installed Modeler executable, and then discover the
-running instance with `dccmcp --gateway local list`:
+installed, configure the installed Modeler executable, then confirm the
+instance is listed and ready before loading its skill:
 
 ```powershell
 $env:DCC_MCP_SPEEDTREE_EXECUTABLE = "C:/Applications/SpeedTree/SpeedTree_Modeler.exe"
 dcc-mcp-speedtree
 ```
 
-Search and describe its tools before calling them. The legacy
-`dcc-mcp-cli --gateway` form remains available only for existing scripts. For
-source development, install this package into the active host environment with
-`python -m pip install -e .` instead of the catalog wheel.
+```bash
+dccmcp --gateway local list
+dccmcp load-skill speedtree-official --dcc-type speedtree
+```
+
+`load-skill` needs a live, ready instance, so start the service first. Once
+loaded, search and describe the tools before calling them. The legacy
+`dcc-mcp-cli --gateway` form remains available only for existing scripts.
 
 On Windows, `dcc-mcp-speedtree-doctor` checks a running Modeler process and
 its window. Set `DCC_MCP_SPEEDTREE_PID` and `DCC_MCP_SPEEDTREE_WINDOW_HANDLE`
