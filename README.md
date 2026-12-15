@@ -63,15 +63,64 @@ asset. [Reproduce the workflow](docs/node-authoring.md) ·
   Use <code>dcc-mcp-speedtree-doctor</code> to check the local Modeler environment. Export requires the licensed command-line tools.
 </p>
 
-The adapter is experimental. The published 0.1.4 wheel can be installed with
-`python -m pip install dcc-mcp-speedtree==0.1.4`; for source development, use
-`python -m pip install -e .` in a checkout. Configure the installed Modeler
-executable:
+`dccmcp` is the primary control path for shell-capable agents. `dcc-mcp-cli`
+remains a compatibility entry point for existing scripts. If `dccmcp` is
+missing, install an official release from the `dcc-mcp/dcc-mcp-cli`
+repository. Download the installer, review it, and only then run it:
+
+```bash
+# Linux/macOS
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+```
+
+```powershell
+# Windows PowerShell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+The installer places `dccmcp` on `PATH` and creates the `dcc-mcp-cli`
+compatibility alias. It may not be available in the current shell: on Linux
+and macOS add `~/.local/bin` to `PATH` if needed, and on Windows open a new
+terminal so the updated user `PATH` takes effect. Verify with
+`dccmcp --version` before continuing. Keep it current with `dccmcp update`
+(or the explicit `dccmcp update check` and `dccmcp update apply` forms). Agents
+must ask the user before downloading or staging an update. On standalone Linux
+installs of CLI 0.23.0 and 0.23.1, self-update can leave the replacement
+without execute permission and fail to restart; review and rerun the official
+installer with the existing `--install-dir` to restore both commands.
+
+Install the adapter wheel into the active host environment. The adapter is
+experimental, is distributed as a wheel rather than a marketplace catalog
+entry, and ships its own skills; SpeedTree Modeler is licensed separately:
+
+```bash
+python -m pip install dcc-mcp-speedtree
+```
+
+For source development, install this package from the checkout with
+`python -m pip install -e .` instead.
+
+Start the standalone service in the host environment where the adapter is
+installed, configure the installed Modeler executable, then confirm the
+instance is listed and ready before loading its skill:
 
 ```powershell
 $env:DCC_MCP_SPEEDTREE_EXECUTABLE = "C:/Applications/SpeedTree/SpeedTree_Modeler.exe"
 dcc-mcp-speedtree
 ```
+
+```bash
+dccmcp --gateway local list
+dccmcp load-skill speedtree-official --dcc-type speedtree
+```
+
+`load-skill` needs a live, ready instance, so start the service first. Once
+loaded, search and describe the tools before calling them. The legacy
+`dcc-mcp-cli --gateway` form remains available only for existing scripts.
 
 On Windows, `dcc-mcp-speedtree-doctor` checks a running Modeler process and
 its window. Set `DCC_MCP_SPEEDTREE_PID` and `DCC_MCP_SPEEDTREE_WINDOW_HANDLE`
@@ -79,9 +128,8 @@ to the process ID and native window handle. If set, `DCC_MCP_SPEEDTREE_EXECUTABL
 must match that process. The doctor does not verify an export license.
 Standalone CLI use does not require a window or this check.
 
-The standalone service has its own lifetime and OS-assigned port. Discover it
-with `dcc-mcp-cli --gateway local list`, then search and describe its tools.
-Optional GUI binding uses `--pid <PID> --window-handle <HWND>` and validates
+The standalone service has its own lifetime and OS-assigned port. Optional GUI
+binding uses `--pid <PID> --window-handle <HWND>` and validates
 that the window belongs to the named executable. GUI actions must use the
 project-owned `dcc-cua` / `ui-control` route with a fresh exact binding.
 
