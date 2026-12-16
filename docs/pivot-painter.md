@@ -19,7 +19,7 @@ An existing adapter can be used if it has the same configuration. Scope operatio
 
 Use a single upright tree with UV0 and material assignments. The worker excludes named nonzero LOD groups, imports the evaluated mesh transforms and converts metres to centimetres. Material slots are the unique FBX material names sorted lexicographically. Preserve the alpha channel or supply a separate co-registered greyscale opacity map. Check units against one known physical length before production use.
 
-Use the public tool names below through the exact SpeedTree instance. Paths should be absolute and output directories must be new. Use `--wait` for asynchronous calls and check the final structured result. The following example is for a two-material tree. Reviewed UV landmarks are optional. Their values are specific to each atlas and are expressed in lower-left UV coordinates.
+Use the public tool names below through the exact SpeedTree instance. Paths should be absolute and output directories must be new. Use `--wait` for asynchronous calls and check the final structured result. The following example is for a two-material tree. Reviewed UV landmarks are optional. Their values are specific to each atlas and are expressed in lower-left UV coordinates. Supply `base_uv` for each `twig`, `bare` or `carrier` landmark. A `cap` only needs its matching UV.
 
 ```json
 {
@@ -45,6 +45,8 @@ Use the public tool names below through the exact SpeedTree instance. Paths shou
 ## Limits and checks
 
 The solver recovers visible parts, not the author's hidden generator graph. It assumes separate woody components. Fused branch junctions, duplicate coplanar geometry, incomplete atlases and ambiguous leaf clusters require review. The full tree is kept in XML. The animation palette merges caps, subordinate cards and deeper levels into their parent for the four-layer UE shader. The FBX bake exports LOD0. Native ST9 keeps authored levels. Explicitly validate lower LODs before using the baked path for a distant forest.
+
+The solver samples the opacity mask within each card and caps the number of support points per carrier. Check very fine foliage against the original atlas. A missing `margin_cm` does not establish a confidence score.
 
 A clean index and triangle audit is necessary but does not prove correct attachment. Verify the tree silhouette, UV orientation, opacity coverage, branch pivots, trunk stability and a static reference region before accepting wind. The labelled review count is a workload estimate, not an accuracy rate. The material uses [Epic's Pivot Painter 2 function](https://dev.epicgames.com/documentation/unreal-engine/pivot-painter-tool-2-0-in-unreal-engine?lang=en-US). See also the [Modeler VFX export options](https://docs.unity.com/en-us/speedtree-modeler/10/vfx-export-options) and [CLI options](https://docs.unity.com/en-us/speedtree-modeler/10/export-from-the-command-line).
 

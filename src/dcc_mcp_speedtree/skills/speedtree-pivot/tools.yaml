@@ -112,6 +112,10 @@
                 "kind",
                 "match_uv"
               ],
+              "anyOf": [
+                {"properties": {"kind": {"enum": ["cap"]}}},
+                {"required": ["base_uv"]}
+              ],
               "properties": {
                 "slot": {
                   "type": "integer",

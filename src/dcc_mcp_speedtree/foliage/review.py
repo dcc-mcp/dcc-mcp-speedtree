@@ -51,8 +51,8 @@ def _correct(rows, edits):
         row["parent"] = parent
         if "pivot_cm" in update:
             pt = _point(update["pivot_cm"])
-            if math.dist(pt, row["tip_cm"]) < 0.01:
-                raise ValueError("Correction would collapse the animation axis")
+            if not 0.01 <= math.dist(pt, row["tip_cm"]) <= 65000:
+                raise ValueError("Correction would produce an invalid animation axis")
             row["pivot_cm"] = pt
         row["review"] = None
         row["reviewed"] = True

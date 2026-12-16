@@ -200,75 +200,119 @@ def _sample_branches(lines):
     return cKDTree(np.vstack(support)), np.asarray(owners)
 
 
+def _weights(divisions):
+    return (
+        np.array(
+            [
+                (i, j, divisions - i - j)
+                for i in range(divisions + 1)
+                for j in range(divisions + 1 - i)
+            ],
+            dtype=float,
+        )
+        / divisions
+    )
+
+
+def _visible_samples(mesh, faces, mask, weights, budget):
+    """Sample a deterministic cross-section before allocating UV and XYZ buffers."""
+    n = len(faces) * len(weights)
+    if n <= budget:
+        uv = weights @ mesh.uv[faces]
+        xyz = weights @ mesh.xyz[faces]
+    else:
+        indices = np.linspace(0, n - 1, budget, dtype=np.int64)
+        subset = faces[indices // len(weights)]
+        bary = weights[indices % len(weights)]
+        uv = np.einsum("ij,ijk->ik", bary, mesh.uv[subset])
+        xyz = np.einsum("ij,ijk->ik", bary, mesh.xyz[subset])
+    h, w = mask.shape
+    y = np.minimum(((1 - uv[..., 1]) % 1 * h).astype(int), h - 1)
+    x = np.minimum((uv[..., 0] % 1 * w).astype(int), w - 1)
+    return xyz[mask[y, x] >= 80]
+
+
+def _support_margin(tree, owners, points, owner, gap, tolerance):
+    """Return the nearest *other* owner's margin within the ambiguity radius.
+
+    Samples from one long branch can occupy every initial neighbour slot.
+    Expand only unresolved queries, keeping the distance matrix bounded.
+    None means no different support was found within the review radius.
+    """
+    cutoff = gap + tolerance
+    best = cutoff
+    k = min(4, tree.n)
+    while len(points) and k >= 2:
+        pending = []
+        chunk = max(1, 65536 // k)
+        for start in range(0, len(points), chunk):
+            group = points[start : start + chunk]
+            distance, index = tree.query(group, k=k, distance_upper_bound=best)
+            valid = index < tree.n
+            rivals = valid & (owners[np.minimum(index, tree.n - 1)] != owner)
+            if rivals.any():
+                best = min(best, float(distance[rivals].min()))
+                if best <= gap:
+                    return 0.0
+            if k < tree.n:
+                more = distance[:, -1] < best
+                if more.any():
+                    pending.append(group[more])
+        if not pending:
+            break
+        points = np.concatenate(pending)
+        k = min(k * 2, tree.n)
+    return best - gap if best < cutoff else None
+
+
 def _leaves(mesh, ids, parts, lines, mask):
     if not ids:
         return
-    tree, owners = _sample_branches(lines)
-    # Sample opacity in UV space, not by the axis-aligned image rectangle.
-    # This also handles mirrored and rotated atlas islands.
-    weights = np.asarray([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)], float) / 6
-    h, w = mask.shape
-    flat = np.concatenate(ids)
-    if len(flat) > 400000 or len(ids) + len(parts) > 30000:
+    if sum(map(len, ids)) > 400000 or len(ids) + len(parts) > 30000:
         raise ValueError("Split the canopy into smaller trees before baking")
+    tree, owners = _sample_branches(lines)
+    weights = _weights(6)
     region_ids = {}
-    offsets = np.cumsum([0] + [len(k) for k in ids])
-    for start in range(0, len(ids), 512):
-        end = min(start + 512, len(ids))
-        segment = flat[offsets[start] : offsets[end]]
-        uv = weights @ mesh.uv[segment]
-        xyz = weights @ mesh.xyz[segment]
-        sampled = mask[
-            np.minimum(((1 - uv[..., 1]) % 1 * h).astype(int), h - 1),
-            np.minimum((uv[..., 0] % 1 * w).astype(int), w - 1),
-        ]
-        # One vectorized nearest-branch query for each visible sample.
-        visible = sampled >= 80
-        missing = ~visible.any(axis=1)
-        visible[missing] = True
-        dist = np.full(visible.shape, np.inf)
-        match = np.zeros(visible.shape, int)
-        dist[visible], hit = tree.query(xyz[visible])
-        match[visible] = owners[hit]
-        for index in range(start, end):
-            faces = ids[index]
-            idx = slice(offsets[index] - offsets[start], offsets[index + 1] - offsets[start])
-            d = dist[idx].ravel()
-            candidate = match[idx].ravel()
-            k = d.argmin()
-            parent = int(candidate[k])
-            gap = float(d[k])
-            alternatives = d[candidate != parent]
-            margin = min(1e4, float(alternatives.min() - gap)) if len(alternatives) else 1e4
-            coords = xyz[idx].reshape(-1, 3)
-            pivot = coords[k]
-            tip = coords[np.argmax(np.linalg.norm(coords - pivot, axis=1))]
-            size = float(np.linalg.norm(tip - pivot))
-            if missing[idx].all():
-                warning = "no_visible_texels"
-            elif gap > max(15.0, size * 0.45):
-                warning = "detached_card"
-            elif margin < max(0.6, 0.15 * gap):
-                warning = "ambiguous_card"
-            else:
-                warning = ""
-            tile = mesh.uv[faces].reshape(-1, 2)
-            signature = tuple(np.rint(np.r_[tile.min(0), tile.max(0)] * 1024).astype(int))
-            region = region_ids.setdefault(signature, len(region_ids))
-            parts.append(
-                Part(
-                    faces,
-                    "card",
-                    pivot,
-                    tip,
-                    parent,
-                    parts[parent].depth + 1,
-                    gap,
-                    margin,
-                    warning,
-                    region,
-                )
+    for faces in ids:
+        visible = _visible_samples(mesh, faces, mask, weights, 65536)
+        vertices = mesh.xyz[faces].reshape(-1, 3)
+        # Fall back only for a completely invisible card. A transparent face
+        # on a partially visible card must not select its branch or pivot.
+        candidates = visible if len(visible) else vertices
+        distance, hit = tree.query(candidates)
+        nearest = int(distance.argmin())
+        parent = int(owners[hit[nearest]])
+        pivot = candidates[nearest]
+        gap = float(distance[nearest])
+        tip = vertices[np.argmax(np.linalg.norm(vertices - pivot, axis=1))]
+        size = float(np.linalg.norm(tip - pivot))
+        tolerance = max(0.6, 0.15 * gap)
+        margin = None
+        if not len(visible):
+            warning = "no_visible_texels"
+        elif gap > max(15.0, size * 0.45):
+            warning = "detached_card"
+        else:
+            if len(lines) > 1:
+                margin = _support_margin(tree, owners, visible, parent, gap, tolerance)
+            warning = "ambiguous_card" if margin is not None and margin < tolerance else ""
+        tile = mesh.uv[faces].reshape(-1, 2)
+        signature = tuple(np.rint(np.r_[tile.min(0), tile.max(0)] * 1024).astype(int))
+        region = region_ids.setdefault(signature, len(region_ids))
+        parts.append(
+            Part(
+                faces,
+                "card",
+                pivot,
+                tip,
+                parent,
+                parts[parent].depth + 1,
+                gap,
+                margin,
+                warning,
+                region,
             )
+        )
 
 
 def _project_uv(points, uv, target):
@@ -356,10 +400,13 @@ def _repeat_groups(mesh, parts, first, boxes):
                 continue
             surface = mesh.xyz[carrier.faces]
             support = np.concatenate([surface.reshape(-1, 3), surface.mean(1)])
+            support_tree = cKDTree(support)
             for index in attachments:
                 p = parts[index]
+                if p.kind != "card":
+                    continue
                 pts = mesh.xyz[p.faces].reshape(-1, 3)
-                dist = np.linalg.norm(pts[:, None] - support[None], axis=2).min(1)
+                dist = support_tree.query(pts)[0]
                 p.pivot = pts[dist.argmin()]
                 p.tip = pts[np.linalg.norm(pts - p.pivot, axis=1).argmax()]
                 p.gap = float(dist.min())
@@ -463,33 +510,19 @@ def _support_cards(mesh, parts, masks):
     mounted on a textured twig even if that twig is not cylindrical geometry.
     """
 
-    def samples(part, div):
-        faces = part.faces
-        uv = mesh.uv[faces]
-        mask = masks[int(mesh.materials[faces[0]])]
-        h, w = mask.shape
-        grid = (
-            np.asarray(
-                [(i, j, div - i - j) for i in range(div + 1) for j in range(div + 1 - i)], float
-            )
-            / div
-        )
-        coords = grid @ uv
-        keep = (
-            mask[
-                np.minimum(((1 - coords[..., 1]) % 1 * h).astype(int), h - 1),
-                np.minimum((coords[..., 0] % 1 * w).astype(int), w - 1),
-            ]
-            >= 80
-        )
-        return (grid @ mesh.xyz[faces])[keep]
-
+    carrier_ids = [i for i, part in enumerate(parts) if part.kind == "carrier"]
+    if not carrier_ids:
+        return
+    per_carrier = min(16384, 1048576 // len(carrier_ids))
+    carrier_weights = _weights(32)
+    card_weights = _weights(10)
     carriers = []
-    for i, part in enumerate(parts):
-        if part.kind == "carrier":
-            pts = samples(part, 32)
-            if len(pts):
-                carriers.append((i, pts))
+    for i in carrier_ids:
+        faces = parts[i].faces
+        mask = masks[int(mesh.materials[faces[0]])]
+        pts = _visible_samples(mesh, faces, mask, carrier_weights, per_carrier)
+        if len(pts):
+            carriers.append((i, pts))
     if not carriers:
         return
     points = np.concatenate([v for _, v in carriers])
@@ -498,19 +531,19 @@ def _support_cards(mesh, parts, masks):
     for part in parts:
         if part.kind != "card" or part.warning != "detached_card":
             continue
-        points = samples(part, 10)
+        mask = masks[int(mesh.materials[part.faces[0]])]
+        points = _visible_samples(mesh, part.faces, mask, card_weights, 16384)
         if not len(points):
             continue
-        d, idx = kd.query(points, k=min(6, len(owners)))
-        d = np.asarray(d).reshape(len(points), -1)
-        ids = owners[np.asarray(idx).reshape(len(points), -1)]
-        row = int(np.argmin(d[:, 0]))
-        gap = float(d[row, 0])
-        mother = int(ids[row, 0])
+        d, idx = kd.query(points)
+        row = int(np.argmin(d))
+        gap = float(d[row])
+        mother = int(owners[idx[row]])
         if gap > 0.6 * part.gap or gap > max(5.0, np.linalg.norm(part.tip - part.pivot) * 0.3):
             continue
-        other = d[ids != mother]
-        margin = float(other.min() - gap) if len(other) else None
+        margin = None
+        if len(carriers) > 1:
+            margin = _support_margin(kd, owners, points, mother, gap, max(1.0, gap * 0.3))
         part.parent = mother
         part.pivot = points[row]
         part.tip = points[np.linalg.norm(points - points[row], axis=1).argmax()]

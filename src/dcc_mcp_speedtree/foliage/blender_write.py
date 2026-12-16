@@ -14,6 +14,7 @@ def write(directory):
     out = directory / "PP_Tree.fbx"
     if out.exists():
         raise FileExistsError(out)
+    from blender_read import import_fbx
     from cooked_io import read_cooked, verify_pivot_roundtrip
 
     source = read_cooked(directory)
@@ -65,8 +66,7 @@ def write(directory):
     if "FINISHED" not in status:
         raise RuntimeError("FBX export failed")
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if "FINISHED" not in bpy.ops.wm.fbx_import(filepath=str(out)):
-        raise RuntimeError("FBX reimport failed")
+    import_fbx(out)
     objects = [o for o in bpy.data.objects if o.type == "MESH"]
     if len(objects) != 1:
         raise RuntimeError("Expected one tree geometry")

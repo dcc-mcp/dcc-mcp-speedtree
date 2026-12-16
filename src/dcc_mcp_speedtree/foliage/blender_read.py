@@ -27,7 +27,11 @@ def mesh_buffers(obj, material_ids):
     uv = np.empty(len(mesh.loops) * 2, np.float32)
     mesh.uv_layers[0].data.foreach_get("uv", uv)
     normal = np.empty(len(mesh.loops) * 3, np.float32)
-    mesh.corner_normals.foreach_get("vector", normal)
+    if hasattr(mesh, "corner_normals"):
+        mesh.corner_normals.foreach_get("vector", normal)
+    else:
+        mesh.calc_normals_split()
+        mesh.loops.foreach_get("normal", normal)
     normal = normal.reshape(-1, 3)[loops] @ np.linalg.inv(world[:3, :3])
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
     if not mesh.materials:
@@ -43,10 +47,7 @@ def mesh_buffers(obj, material_ids):
     )
 
 
-def run(path, output):
-    if not bpy.app.background or path.suffix.lower() != ".fbx":
-        raise ValueError("Requires Blender background mode and an FBX")
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def import_fbx(path):
     if not hasattr(bpy.ops.wm, "fbx_import") or bpy.app.version < (5, 0, 0):
         status = bpy.ops.import_scene.fbx(
             filepath=str(path), use_anim=False, use_image_search=False
@@ -55,6 +56,13 @@ def run(path, output):
         status = bpy.ops.wm.fbx_import(filepath=str(path))
     if "FINISHED" not in status:
         raise ValueError("FBX import failed")
+
+
+def run(path, output):
+    if not bpy.app.background or path.suffix.lower() != ".fbx":
+        raise ValueError("Requires Blender background mode and an FBX")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    import_fbx(path)
     objects = sorted((obj for obj in bpy.data.objects if obj.type == "MESH"), key=lambda o: o.name)
     lod = re.compile(r"(?:^|[_ .-])lod[_ -]?(\d+)(?=[_. -]|$)", re.I)
 

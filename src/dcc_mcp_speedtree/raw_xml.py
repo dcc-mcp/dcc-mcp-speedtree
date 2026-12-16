@@ -58,7 +58,12 @@ def inspect_raw(path):
         verts = item.find("Vertices")
         n = _fields(pos, "XYZ") if pos is not None else 0
         points += n
-        v = _count(verts) if verts is not None else 0
+        v = 0
+        if verts is not None:
+            columns = [column.tag for column in verts]
+            if len(set(columns)) != len(columns):
+                raise ValueError("Duplicate vertex column")
+            v = _fields(verts, columns)
         for part in item.findall("Triangles"):
             size = _count(part)
             for name, limit in (("PointIndices", n), ("VertexIndices", v)):

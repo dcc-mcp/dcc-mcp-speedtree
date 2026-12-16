@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -9,6 +10,8 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+from dcc_mcp_core.cancellation import check_cancelled
 
 from ..export import fingerprint
 
@@ -76,6 +79,11 @@ def _images(folder, bindings, mesh):
             image.verify()
         name = f"Tree_{slot}_Color{color.suffix.lower()}"
         shutil.copyfile(color, folder / name)
+        # verify() can accept a truncated stream. Decode the actual bundled bytes.
+        with Image.open(folder / name) as copied:
+            if copied.size != size:
+                raise ValueError("Colour atlas changed while copying")
+            copied.load()
         maps[slot]["Color"] = name
         if role == "wood":
             wood.append(slot)
@@ -107,13 +115,23 @@ def reconstruct_tree(fbx_path, output_dir, materials, landmarks=None):
     if not 1 <= len(materials) <= 32 or len(landmarks or []) > 128:
         raise ValueError("Too many material or atlas hints")
     for hint in landmarks or []:
-        if hint["kind"] not in ("cap", "twig", "bare", "carrier") or type(hint["slot"]) is not int:
+        if (
+            not isinstance(hint, dict)
+            or hint.get("kind") not in ("cap", "twig", "bare", "carrier")
+            or type(hint.get("slot")) is not int
+            or not 0 <= hint["slot"] < len(materials)
+        ):
             raise ValueError("Invalid atlas hint")
         for name in ("match_uv", "base_uv"):
             if name == "base_uv" and hint["kind"] == "cap":
                 continue
-            if len(hint[name]) != 2 or not all(0 <= v <= 1 for v in hint[name]):
-                raise ValueError("UV landmarks must be normalized")
+            point = hint.get(name)
+            if (
+                not isinstance(point, (list, tuple))
+                or len(point) != 2
+                or not all(type(v) in (int, float) and 0 <= v <= 1 for v in point)
+            ):
+                raise ValueError(f"Expected normalized {name} for {hint['kind']}")
     host = host_executable("DCC_MCP_SPEEDTREE_BLENDER", {"blender", "blender.exe"})
     directory = Path(output_dir).resolve()
     directory.mkdir(parents=True, exist_ok=False)
@@ -137,10 +155,13 @@ def reconstruct_tree(fbx_path, output_dir, materials, landmarks=None):
             ],
             180,
         )
+        check_cancelled()
         mesh = Buffers.read(buffers)
     wood, atlas, maps = _images(directory, materials, mesh)
     loaded = time.monotonic()
+    check_cancelled()
     parts = reconstruct(mesh, wood, atlas, landmarks or ())
+    check_cancelled()
     solved = time.monotonic()
     options = {
         "material_slots": list(mesh.names),
@@ -159,23 +180,33 @@ def reconstruct_tree(fbx_path, output_dir, materials, landmarks=None):
         "total": round((time.monotonic() - start) * 1000, 2),
     }
     path = directory / "manifest.json"
+    check_cancelled()
     with path.open("x", encoding="utf8") as stream:
         json.dump(report, stream, indent=2, allow_nan=False, ensure_ascii=False)
     return {**report, "manifest_path": str(path), "manifest_sha256": fingerprint(path)["sha256"]}
 
 
-def _identity(folder):
+def _manifest_snapshot(folder):
     path = folder / "manifest.json"
-    if path.stat().st_size > 2 * 1024**2:
+    if path.is_symlink():
+        raise ValueError("Unexpected manifest link")
+    with path.open("rb") as stream:
+        raw = stream.read(2 * 1024**2 + 1)
+    if len(raw) > 2 * 1024**2:
         raise ValueError("Oversized reconstruction manifest")
-    report = json.loads(path.read_text(encoding="utf8"))
-    if path.is_symlink() or report.get("schema") != "dcc-buddy.foliage.v1":
+    report = json.loads(raw)
+    if report.get("schema") != "dcc-buddy.foliage.v1":
         raise ValueError("Unknown reconstruction")
     inventory = report.get("resources", {})
     if not {"Tree.xml", "attachments.json", "review.json"} <= set(inventory) or len(inventory) > 80:
         raise ValueError("Incomplete reconstruction inventory")
-    _verify(folder, inventory)
-    return fingerprint(path)
+    return report, {"size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def _identity(folder):
+    report, identity = _manifest_snapshot(folder)
+    _verify(folder, report["resources"])
+    return identity
 
 
 def _verify(folder, files):
@@ -211,6 +242,7 @@ def _cache_key(sources, blender, houdini):
                 "pivot.py",
                 "houdini_bake.py",
                 "cooked_io.py",
+                "blender_read.py",
                 "blender_write.py",
                 "textures.py",
             )
@@ -218,10 +250,12 @@ def _cache_key(sources, blender, houdini):
     }
 
 
-def _finish(folder, target):
+def _finish(folder, target, expected):
     from .textures import pack_folder
 
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
+    manifest, actual = _manifest_snapshot(folder)
+    if actual != expected:
+        raise ValueError("Reconstruction changed before finalization")
     packed = pack_folder(target)
     for name, identity in manifest["resources"].items():
         if not name.startswith("Tree_") or Path(name).suffix.lower() not in (
@@ -235,6 +269,7 @@ def _finish(folder, target):
             continue
         _verify(folder, {name: identity})
         shutil.copyfile(folder / name, target / name)
+        _verify(target, {name: identity})
     fbx = json.loads((target / "fbx.json").read_text(encoding="utf8"))
     sop = json.loads((target / "houdini.json").read_text(encoding="utf8"))
     if not fbx["faces"] == sop["triangles"] == manifest["geometry"]["triangles"]:
@@ -289,23 +324,27 @@ def bake_pivot(reconstruction_dir, output_dir):
     identity = _identity(folder)
     target.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
-    durations = _workers([folder], [target])
+    blender, houdini = _bake_hosts()
+    durations = _workers([folder], [target], blender, houdini)
+    result = _finish(folder, target, identity)
     if _identity(folder) != identity:
         raise ValueError("Input changed during bake")
-    result = _finish(folder, target)
+    check_cancelled()
     result["timing_ms"] = {**durations, "total": round((time.monotonic() - started) * 1000, 1)}
     with (target / "bake.json").open("x", encoding="utf8") as stream:
         json.dump(result, stream, indent=2)
     return {**result, "manifest_path": str(target / "bake.json")}
 
 
-def _workers(sources, targets):
+def _bake_hosts():
+    blender = host_executable("DCC_MCP_SPEEDTREE_BLENDER", {"blender", "blender.exe"})
+    houdini = host_executable("DCC_MCP_SPEEDTREE_HYTHON", {"hython", "hython.exe"})
+    return blender, houdini
+
+
+def _workers(sources, targets, blender, houdini):
     import sysconfig
 
-    from dcc_mcp_core.cancellation import check_cancelled
-
-    houdini = host_executable("DCC_MCP_SPEEDTREE_HYTHON", {"hython", "hython.exe"})
-    blender = host_executable("DCC_MCP_SPEEDTREE_BLENDER", {"blender", "blender.exe"})
     start = time.monotonic()
     check_cancelled()
     headless(
@@ -351,8 +390,7 @@ def bake_batch(reconstruction_dirs, output_dir, reuse=False):
         target == p or target in p.parents or p in target.parents for p in sources
     ):
         raise ValueError("Use separate input and output directories")
-    houdini = host_executable("DCC_MCP_SPEEDTREE_HYTHON", {"hython", "hython.exe"})
-    blender = host_executable("DCC_MCP_SPEEDTREE_BLENDER", {"blender", "blender.exe"})
+    blender, houdini = _bake_hosts()
     if not isinstance(reuse, bool):
         raise ValueError("Reuse must be explicitly boolean")
     key = _cache_key(sources, blender, houdini)
@@ -364,15 +402,18 @@ def bake_batch(reconstruction_dirs, output_dir, reuse=False):
         outputs = [target / f"tree_{i + 1:02d}" for i in range(len(sources))]
         for dest in outputs:
             dest.mkdir()
-        durations = _workers(sources, outputs)
-        if _cache_key(sources, blender, houdini) != key:
-            raise ValueError("Source or worker changed during batch")
+        durations = _workers(sources, outputs, blender, houdini)
         receipts = []
-        for folder, out in zip(sources, outputs):
-            result = _finish(folder, out)
+        for folder, out, expected in zip(sources, outputs, key["sources"]):
+            check_cancelled()
+            result = _finish(folder, out, expected)
+            check_cancelled()
             with (out / "bake.json").open("x", encoding="utf8") as stream:
                 json.dump(result, stream, indent=2)
             receipts.append(fingerprint(out / "bake.json"))
+        if _cache_key(sources, blender, houdini) != key:
+            raise ValueError("Source or worker changed during batch")
+        check_cancelled()
         batch = {
             "schema": "dcc-buddy.pivot-batch.v1",
             "key": key,
