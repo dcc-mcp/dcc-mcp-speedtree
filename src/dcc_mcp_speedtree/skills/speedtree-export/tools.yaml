@@ -83,6 +83,7 @@ tools:
         - obj
         - abc
         - usd
+        - xml
         default: st9
       timeout_seconds:
         type: integer

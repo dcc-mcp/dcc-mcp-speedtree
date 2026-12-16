@@ -32,6 +32,24 @@ This block is generated from the catalog entry in
 Re-run the generator after changing the catalog.
 <!-- dcc-mcp-coverage-pointer:end -->
 
+## Watch the willow in Unreal Engine
+
+[**Why 55,292 Leaves Looked Wrong in Unreal Engine** · 76 seconds on YouTube](https://youtu.be/CoevH4tZh-Y)
+
+Follow a branch through a four-level Pivot Painter 2 material and compare
+[wind settings from the same camera](https://youtu.be/CoevH4tZh-Y?t=45).
+The demo uses procedural geometry built from SpeedTree generator settings.
+Modeler shows a reimport of the mesh used in Unreal.
+[See the asset handoff](docs/pivot-painter.md).
+
+## FBX to wind-ready trees
+
+[The reconstruction workflow](docs/pivot-painter.md) takes an ordinary FBX and
+colour / opacity maps. It emits a SpeedTreeRaw mesh hierarchy, a targeted
+review list and verified Houdini / Unreal Pivot Painter 2 data. Use the
+`speedtree-pivot` skill for single trees, batched baking or sparse corrections.
+The optional dependency group is `foliage`.
+
 ## Native node showcase
 
 ![Willow and grass created through successive generator operations](docs/images/native-node-workflow.gif)

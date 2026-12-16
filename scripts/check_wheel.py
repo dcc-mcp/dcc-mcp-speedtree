@@ -21,7 +21,7 @@ assert package.is_relative_to(root), (package, root)
 skills = package / "skills"
 assert (skills / "speedtree-official/metadata/depends.md").is_file()
 expected = {"speedtree-discovery": 7, "speedtree-export": 4, "speedtree-official": 0,
-            "speedtree-nodes": 5, "speedtree-production": 6, "speedtree-live": 7}
+            "speedtree-nodes": 5, "speedtree-production": 6, "speedtree-live": 7, "speedtree-pivot": 5}
 exe = root / "SpeedTree_Modeler.exe"
 exe.write_bytes(b"not executable; metadata-only fixture")
 server = SpeedTreeMcpServer(executable=str(exe), enable_gateway_failover=False,
@@ -45,7 +45,11 @@ try:
         assert action["annotations"]["read_only_hint"] is not (
             mutating or action["name"] in {"speedtree_nodes__edit_graph",
                                            "speedtree_production__production_generate",
-                                           "speedtree_production__prepare_bare_project"})
+                                           "speedtree_production__prepare_bare_project",
+                                           "speedtree_pivot__reconstruct_tree",
+                                           "speedtree_pivot__bake_pivot",
+                                           "speedtree_pivot__bake_batch",
+                                           "speedtree_pivot__review_attachments"})
         assert action["annotations"]["destructive_hint"] is mutating
         if mutating:
             assert action["execution"] == "async" and action["annotations"]["deferred_hint"] is True
@@ -136,6 +140,12 @@ def main():
             "raw UI bridge must not be packaged"
         )
         for relative in (
+            "dcc_mcp_speedtree/skills/speedtree-pivot/tools.yaml",
+            "dcc_mcp_speedtree/skills/speedtree-pivot/scripts/review_attachments.py",
+            "dcc_mcp_speedtree/foliage/houdini_bake.py",
+            "dcc_mcp_speedtree/foliage/cooked_io.py",
+            "dcc_mcp_speedtree/foliage/blender_read.py",
+            "dcc_mcp_speedtree/foliage/blender_write.py",
             "dcc_mcp_speedtree/skills/speedtree-live/tools.yaml",
             "dcc_mcp_speedtree/skills/speedtree-live/SKILL.md",
             "dcc_mcp_speedtree/skills/speedtree-live/scripts/live_status.py",

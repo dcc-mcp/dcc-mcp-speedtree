@@ -5,14 +5,14 @@ from pathlib import Path
 
 
 def material_dependencies(folder, bundle_root):
-    """Validate explicit STMAT File references; Source is provenance, not a dependency.
+    """Validate explicit STMAT and STGMAT File references; Source is provenance, not a dependency.
 
     Binary format internals still require the target importer. A sidecar is
     optional; its absence never means there are no texture dependencies.
     """
     folder, bundle_root = Path(folder), Path(bundle_root)
     materials = []
-    for sidecar in sorted(folder.glob("*.stmat")):
+    for sidecar in sorted([*folder.glob("*.stmat"), *folder.glob("*.stgmat")]):
         if sidecar.stat().st_size > 8 * 1024 * 1024:
             raise ValueError("Material sidecar exceeds the inspection limit")
         try:
@@ -32,7 +32,7 @@ def material_dependencies(folder, bundle_root):
                     raise ValueError("Missing material dependency")
                 maps.append(
                     {
-                        "semantic": entry.get("Name"),
+                        "semantic": entry.get("Name") or entry.get("Index"),
                         "path": target.relative_to(bundle_root).as_posix(),
                     }
                 )
@@ -55,6 +55,11 @@ def validate_mesh_header(path):
     path = Path(path)
     with path.open("rb") as stream:
         header = stream.read(256)
+    if path.suffix == ".xml":
+        from .raw_xml import inspect_raw
+
+        inspect_raw(path)
+        return
     signatures = {
         ".st9": (b"SpeedTree9",),
         ".st": (b"SpeedTree",),

@@ -10,7 +10,7 @@ TARGET_FORMATS = {
     "blender": {"fbx", "obj", "abc", "usd"},
     "maya": {"fbx", "obj", "abc", "usd"},
     "3dsmax": {"fbx", "obj", "abc", "usd"},
-    "houdini": {"fbx", "obj", "abc", "usd"},
+    "houdini": {"fbx", "obj", "abc", "usd", "xml"},
     "unity": {"st9", "st", "fbx", "obj", "abc", "usd"},
 }
 
