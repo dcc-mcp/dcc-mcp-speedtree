@@ -16,14 +16,20 @@ def test_registered_contracts_preserve_read_only_hints_and_packaged_scripts(tmp_
             "speedtree-export",
             "speedtree-official",
             "speedtree-nodes",
+            "speedtree-pivot",
             "speedtree-production",
             "speedtree-live",
         }
         assert server.load_skill("speedtree-official")
         actions = [a for a in server.list_actions("speedtree") if a.get("skill_name") in skills]
-        assert len(actions) == 29
+        assert len(actions) == 34
         action_names = {action["name"] for action in actions}
         assert {
+            "speedtree_pivot__inspect_raw",
+            "speedtree_pivot__reconstruct_tree",
+            "speedtree_pivot__bake_pivot",
+            "speedtree_pivot__bake_batch",
+            "speedtree_pivot__review_attachments",
             "speedtree_production__production_generate",
             "speedtree_production__validate_obj_budget",
             "speedtree_production__validate_obj_pair",
@@ -58,6 +64,10 @@ def test_registered_contracts_preserve_read_only_hints_and_packaged_scripts(tmp_
                 in {
                     "speedtree_production__production_generate",
                     "speedtree_production__prepare_bare_project",
+                    "speedtree_pivot__reconstruct_tree",
+                    "speedtree_pivot__bake_pivot",
+                    "speedtree_pivot__bake_batch",
+                    "speedtree_pivot__review_attachments",
                 }
             )
             assert action["annotations"]["destructive_hint"] is mutating

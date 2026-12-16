@@ -33,6 +33,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [project.optional-dependencies]
+foliage = ["numpy>=1.26", "scipy>=1.11", "Pillow>=10", "OpenEXR>=3.3"]
 test = ["pytest>=8", "ruff>=0.11", "build>=1"]
 
 [tool.ruff]

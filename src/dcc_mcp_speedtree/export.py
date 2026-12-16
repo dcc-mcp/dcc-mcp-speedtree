@@ -16,7 +16,7 @@ from dcc_mcp_core.cancellation import DccMcpCancelledError, check_cancelled, cur
 from .bundle import material_dependencies, validate_mesh_header
 from .process import run_modeler
 
-FORMATS = {"st9", "st", "fbx", "obj", "abc", "usd"}
+FORMATS = {"st9", "st", "fbx", "obj", "abc", "usd", "xml"}
 
 
 def fingerprint(path):
@@ -71,6 +71,8 @@ def export_batch(source_paths, preset_path, output_dir, format="st9", timeout_se
         raise ValueError("Preset Type must be Game or VFX")
     if format in {"st9", "st"} and mode != "Game":
         raise ValueError("Native game formats require a Games preset")
+    if format == "xml" and mode != "VFX":
+        raise ValueError("SpeedTreeRaw XML requires a VFX preset")
     command = "-export_game" if mode == "Game" else "-export"
     output = Path(output_dir).resolve()
     if any(output == p.parent or output in p.parents for p in sources + [preset]):

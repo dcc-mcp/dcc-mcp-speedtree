@@ -13,7 +13,7 @@ metadata:
 
 # SpeedTree asset export
 
-Use Games presets for ST9/ST and VFX presets for FBX/OBJ/Alembic/USD. Use plan_import to verify a bundle and prepare target-neutral handoff. Discover destination importer capabilities; Maya, 3ds Max, Blender, Houdini and Unity must not be assumed to have every format plugin. Preserve sidecars and texture paths. See the repository compatibility matrix for measured coverage.
+Use Games presets for ST9/ST and VFX presets for FBX/OBJ/Alembic/USD/SpeedTreeRaw XML. Use plan_import to verify a bundle and prepare target-neutral handoff. Discover destination importer capabilities; Maya, 3ds Max, Blender, Houdini and Unity must not be assumed to have every format plugin. Preserve sidecars and texture paths. See the repository compatibility matrix for measured coverage.
 
 Discover and fingerprint distinct Games SPM samples. For UE 5.5 prefer the installed Unreal ST9 Games preset. Configure the Modeler executable on the service. Call export_batch with a new output directory; this writes assets and textures. Check every item status, then verify_export before handoff. Exported does not mean imported.
 

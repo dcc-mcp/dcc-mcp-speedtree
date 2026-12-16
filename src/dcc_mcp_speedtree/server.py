@@ -178,6 +178,7 @@ class SpeedTreeMcpServer(DccServerBase):
                     "speedtree-discovery",
                     "speedtree-export",
                     "speedtree-nodes",
+                    "speedtree-pivot",
                     "speedtree-production",
                     "speedtree-live",
                 ),
