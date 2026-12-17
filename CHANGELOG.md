@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.7](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.6...v0.1.7) (2026-12-17)
+
+
+### Features
+
+* reconstruct foliage and bake Pivot Painter 2 assets ([fe7f804](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/fe7f804e5571672c13dd2de67cfea9cb9ff9a69d))
+* reconstruct foliage and bake Pivot Painter 2 assets ([c8a84c2](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/c8a84c21ee191b284c526762fdb57ad737f5d6c7))
+
+
+### Bug Fixes
+
+* verify bake inputs and bound foliage attachment sampling ([6aa535c](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/6aa535cad28466ecf09c5feaecaadf9157289ce4))
+
+
+### Documentation
+
+* standardize dccmcp CLI installation path ([#27](https://github.com/dcc-mcp/dcc-mcp-speedtree/issues/27)) ([82c7daa](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/82c7daa3c74f5f616e99ccc0848f7518c76b9ef5))
+
 ## [0.1.6](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.5...v0.1.6) (2026-12-13)
 
 
