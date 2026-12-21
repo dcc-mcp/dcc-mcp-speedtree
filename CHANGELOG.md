@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.8](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.7...v0.1.8) (2026-12-21)
+
+
+### Features
+
+* **skills:** add recall-context metadata to all SKILL.md files ([fa9a2d7](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/fa9a2d7485f4ebb10d9384ba12b6362b95046da1))
+* **skills:** add recall-context metadata to all SKILL.md files ([1be7e0f](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/1be7e0ff607b2dd1f1bcb39822d29b6b02b10274))
+
 ## [0.1.7](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.6...v0.1.7) (2026-12-17)
 
 
