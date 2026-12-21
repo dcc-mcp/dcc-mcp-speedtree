@@ -15,6 +15,11 @@ metadata:
     version: "0.1.0"
     search-hint: "SpeedTree capabilities coverage wind LOD modeling limitations inspect runtime discover samples presets asset export plan Unreal preflight"
     tags: "speedtree,modeler,compiler,spm,srt,export,unreal,inspection"
+    recall-context:
+      app_type: speedtree
+      domain: diagnostics
+      workflow_stage: discovery
+      task_category: query
     tools: tools.yaml
 
 ---

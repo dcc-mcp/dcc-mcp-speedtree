@@ -9,6 +9,11 @@ metadata:
     version: "0.1.0"
     tools: tools.yaml
     search-hint: "SpeedTree reference production tree project generator branches leaf cards triangle budget"
+    recall-context:
+      app_type: speedtree
+      domain: modeling
+      workflow_stage: production
+      task_category: mutate
 ---
 
 # Reference-based tree authoring
