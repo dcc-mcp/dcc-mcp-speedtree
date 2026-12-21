@@ -9,6 +9,11 @@ metadata:
     version: "0.1.0"
     tools: tools.yaml
     search-hint: "SpeedTree live modeler revert screenshot undo co-design collaborate GUI window"
+    recall-context:
+      app_type: speedtree
+      domain: ui-automation
+      workflow_stage: live
+      task_category: automate
 ---
 
 # Bound live session with the Modeler

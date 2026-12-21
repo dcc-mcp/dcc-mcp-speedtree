@@ -1,6 +1,21 @@
 from pathlib import Path
 
+from dcc_mcp_core import parse_skill_md
+
 from dcc_mcp_speedtree.server import SpeedTreeMcpServer
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PACKAGED_SKILLS_DIR = REPO_ROOT / "src" / "dcc_mcp_speedtree" / "skills"
+EXPECTED_SKILLS = {
+    "speedtree-discovery",
+    "speedtree-export",
+    "speedtree-official",
+    "speedtree-nodes",
+    "speedtree-pivot",
+    "speedtree-production",
+    "speedtree-live",
+}
+RECALL_CONTEXT_FIELDS = ("app_type", "domain", "workflow_stage", "task_category")
 
 
 def test_registered_contracts_preserve_read_only_hints_and_packaged_scripts(tmp_path, monkeypatch):
@@ -11,15 +26,7 @@ def test_registered_contracts_preserve_read_only_hints_and_packaged_scripts(tmp_
     try:
         server.register_builtin_actions()
         skills = {s["name"] for s in server.search_skills(dcc="speedtree")}
-        assert skills == {
-            "speedtree-discovery",
-            "speedtree-export",
-            "speedtree-official",
-            "speedtree-nodes",
-            "speedtree-pivot",
-            "speedtree-production",
-            "speedtree-live",
-        }
+        assert skills == EXPECTED_SKILLS
         assert server.load_skill("speedtree-official")
         actions = [a for a in server.list_actions("speedtree") if a.get("skill_name") in skills]
         assert len(actions) == 34
@@ -76,3 +83,27 @@ def test_registered_contracts_preserve_read_only_hints_and_packaged_scripts(tmp_
                 assert action["annotations"]["deferred_hint"] is True
     finally:
         server.stop()
+
+
+def test_all_skills_declare_complete_recall_context():
+    packaged_dirs = sorted(p.parent for p in PACKAGED_SKILLS_DIR.glob("*/SKILL.md"))
+    assert {p.name for p in packaged_dirs} == EXPECTED_SKILLS
+
+    root_official_dir = REPO_ROOT / "skills" / "speedtree-official"
+    assert (root_official_dir / "SKILL.md").read_bytes() == (
+        PACKAGED_SKILLS_DIR / "speedtree-official" / "SKILL.md"
+    ).read_bytes()
+
+    skill_dirs = packaged_dirs + [root_official_dir]
+    assert len(skill_dirs) == 8
+
+    for skill_dir in skill_dirs:
+        meta = parse_skill_md(str(skill_dir))
+        assert meta is not None, skill_dir
+        assert meta.validate() == [], (skill_dir, meta.validate())
+        recall = meta.metadata.get("dcc-mcp.recall-context")
+        assert isinstance(recall, dict), (skill_dir, meta.metadata)
+        for field in RECALL_CONTEXT_FIELDS:
+            value = recall.get(field)
+            assert isinstance(value, str) and value.strip(), (skill_dir, field, recall)
+        assert recall["app_type"] == "speedtree", (skill_dir, recall)

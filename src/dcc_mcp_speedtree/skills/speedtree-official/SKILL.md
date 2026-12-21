@@ -8,6 +8,11 @@ metadata:
     version: "0.1.0"
     search-hint: "SpeedTree official workflow capabilities coverage limitations batch export"
     depends: [speedtree-discovery, speedtree-export]
+    recall-context:
+      app_type: speedtree
+      domain: workflow
+      workflow_stage: discovery
+      task_category: query
 ---
 
 # Official SpeedTree capabilities

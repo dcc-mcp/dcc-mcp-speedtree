@@ -8,6 +8,11 @@ metadata:
     version: "0.1.0"
     tools: tools.yaml
     tags: "tree,foliage,FBX,SpeedTreeRaw,Pivot Painter,Houdini,Unreal,wind"
+    recall-context:
+      app_type: speedtree
+      domain: interchange
+      workflow_stage: production
+      task_category: export
 ---
 
 # Foliage reconstruction

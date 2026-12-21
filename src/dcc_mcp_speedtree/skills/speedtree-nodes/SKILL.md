@@ -8,6 +8,11 @@ metadata:
     version: "0.1.0"
     tools: tools.yaml
     tags: "speedtree,generators,nodes,branches,leaves,grass,willow,templates,properties"
+    recall-context:
+      app_type: speedtree
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 
 # SpeedTree generator files

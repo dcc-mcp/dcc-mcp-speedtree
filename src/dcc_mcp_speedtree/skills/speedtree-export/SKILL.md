@@ -9,6 +9,11 @@ metadata:
     version: "0.1.0"
     tools: tools.yaml
     search-hint: "SpeedTree batch export ST9 FBX OBJ Alembic USD manifest dependencies"
+    recall-context:
+      app_type: speedtree
+      domain: interchange
+      workflow_stage: interchange
+      task_category: export
 ---
 
 # SpeedTree asset export
