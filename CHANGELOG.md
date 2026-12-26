@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.9](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.8...v0.1.9) (2026-12-26)
+
+
+### Documentation
+
+* refresh the generated DCC Buddy host matrix pointer ([2734095](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/27340954f1c06b7d396001880ba386f3069d09f5))
+* update the generated host adapter count in the README ([0a36470](https://github.com/dcc-mcp/dcc-mcp-speedtree/commit/0a36470da0651708b54a2906dfd654dd7ea5e685))
+
 ## [0.1.8](https://github.com/dcc-mcp/dcc-mcp-speedtree/compare/v0.1.7...v0.1.8) (2026-12-21)
 
 
